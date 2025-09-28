@@ -362,6 +362,7 @@ all_descriptor_bindings:
     block: *bv4 # "ubo"
     array: { dims_count: 0, dims: [] }
     accessed: 0
+    access_flags: 0x00000000 # NONE
     uav_counter_id: 4294967295
     uav_counter_binding:
     type_description: *td4
@@ -379,6 +380,7 @@ all_descriptor_bindings:
     block: *bv9 # "ubo2"
     array: { dims_count: 0, dims: [] }
     accessed: 0
+    access_flags: 0x00000000 # NONE
     uav_counter_id: 4294967295
     uav_counter_binding:
     type_description: *td9

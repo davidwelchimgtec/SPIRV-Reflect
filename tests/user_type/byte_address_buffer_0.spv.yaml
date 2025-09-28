@@ -101,6 +101,7 @@ all_descriptor_bindings:
     block: *bv1 # "g_MaterialData"
     array: { dims_count: 0, dims: [] }
     accessed: 1
+    access_flags: 0x00000001 # READ 
     uav_counter_id: 4294967295
     uav_counter_binding:
     ByteAddressBuffer offsets: [4, 5, 11, 13]

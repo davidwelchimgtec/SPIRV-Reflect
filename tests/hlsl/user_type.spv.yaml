@@ -2020,6 +2020,7 @@ all_descriptor_bindings:
     block: *bv1 # "a"
     array: { dims_count: 0, dims: [] }
     accessed: 0
+    access_flags: 0x00000000 # NONE
     uav_counter_id: 4294967295
     uav_counter_binding:
     type_description: *td1
@@ -2038,6 +2039,7 @@ all_descriptor_bindings:
     block: *bv3 # "b"
     array: { dims_count: 0, dims: [] }
     accessed: 0
+    access_flags: 0x00000000 # NONE
     uav_counter_id: 4294967295
     uav_counter_binding:
     type_description: *td3
@@ -2056,6 +2058,7 @@ all_descriptor_bindings:
     block: *bv7 # "counter.var.c"
     array: { dims_count: 0, dims: [] }
     accessed: 0
+    access_flags: 0x00000000 # NONE
     uav_counter_id: 4294967295
     uav_counter_binding:
     type_description: *td7
@@ -2073,6 +2076,7 @@ all_descriptor_bindings:
     block: *bv5 # "c"
     array: { dims_count: 0, dims: [] }
     accessed: 0
+    access_flags: 0x00000000 # NONE
     uav_counter_id: 4
     uav_counter_binding: *db2 # "counter.var.c"
     type_description: *td5
@@ -2092,6 +2096,7 @@ all_descriptor_bindings:
     block: *bv11 # "counter.var.d"
     array: { dims_count: 0, dims: [] }
     accessed: 0
+    access_flags: 0x00000000 # NONE
     uav_counter_id: 4294967295
     uav_counter_binding:
     type_description: *td7
@@ -2109,6 +2114,7 @@ all_descriptor_bindings:
     block: *bv9 # "d"
     array: { dims_count: 0, dims: [] }
     accessed: 0
+    access_flags: 0x00000000 # NONE
     uav_counter_id: 6
     uav_counter_binding: *db4 # "counter.var.d"
     type_description: *td9
@@ -2128,6 +2134,7 @@ all_descriptor_bindings:
     block: *bv12 # 
     array: { dims_count: 0, dims: [] }
     accessed: 0
+    access_flags: 0x00000000 # NONE
     uav_counter_id: 4294967295
     uav_counter_binding:
     type_description: *td10
@@ -2146,6 +2153,7 @@ all_descriptor_bindings:
     block: *bv13 # 
     array: { dims_count: 0, dims: [] }
     accessed: 0
+    access_flags: 0x00000000 # NONE
     uav_counter_id: 4294967295
     uav_counter_binding:
     type_description: *td11
@@ -2164,6 +2172,7 @@ all_descriptor_bindings:
     block: *bv14 # 
     array: { dims_count: 0, dims: [] }
     accessed: 0
+    access_flags: 0x00000000 # NONE
     uav_counter_id: 4294967295
     uav_counter_binding:
     type_description: *td12
@@ -2182,6 +2191,7 @@ all_descriptor_bindings:
     block: *bv15 # 
     array: { dims_count: 0, dims: [] }
     accessed: 0
+    access_flags: 0x00000000 # NONE
     uav_counter_id: 4294967295
     uav_counter_binding:
     type_description: *td13
@@ -2200,6 +2210,7 @@ all_descriptor_bindings:
     block: *bv16 # 
     array: { dims_count: 0, dims: [] }
     accessed: 0
+    access_flags: 0x00000000 # NONE
     uav_counter_id: 4294967295
     uav_counter_binding:
     type_description: *td14
@@ -2218,6 +2229,7 @@ all_descriptor_bindings:
     block: *bv17 # 
     array: { dims_count: 0, dims: [] }
     accessed: 0
+    access_flags: 0x00000000 # NONE
     uav_counter_id: 4294967295
     uav_counter_binding:
     type_description: *td15
@@ -2236,6 +2248,7 @@ all_descriptor_bindings:
     block: *bv18 # 
     array: { dims_count: 0, dims: [] }
     accessed: 0
+    access_flags: 0x00000000 # NONE
     uav_counter_id: 4294967295
     uav_counter_binding:
     type_description: *td16
@@ -2254,6 +2267,7 @@ all_descriptor_bindings:
     block: *bv19 # 
     array: { dims_count: 0, dims: [] }
     accessed: 0
+    access_flags: 0x00000000 # NONE
     uav_counter_id: 4294967295
     uav_counter_binding:
     type_description: *td17
@@ -2272,6 +2286,7 @@ all_descriptor_bindings:
     block: *bv20 # 
     array: { dims_count: 0, dims: [] }
     accessed: 0
+    access_flags: 0x00000000 # NONE
     uav_counter_id: 4294967295
     uav_counter_binding:
     type_description: *td18
@@ -2290,6 +2305,7 @@ all_descriptor_bindings:
     block: *bv21 # 
     array: { dims_count: 0, dims: [] }
     accessed: 0
+    access_flags: 0x00000000 # NONE
     uav_counter_id: 4294967295
     uav_counter_binding:
     type_description: *td19
@@ -2308,6 +2324,7 @@ all_descriptor_bindings:
     block: *bv22 # 
     array: { dims_count: 0, dims: [] }
     accessed: 0
+    access_flags: 0x00000000 # NONE
     uav_counter_id: 4294967295
     uav_counter_binding:
     type_description: *td20
@@ -2326,6 +2343,7 @@ all_descriptor_bindings:
     block: *bv23 # 
     array: { dims_count: 0, dims: [] }
     accessed: 0
+    access_flags: 0x00000000 # NONE
     uav_counter_id: 4294967295
     uav_counter_binding:
     type_description: *td21
@@ -2344,6 +2362,7 @@ all_descriptor_bindings:
     block: *bv24 # 
     array: { dims_count: 0, dims: [] }
     accessed: 0
+    access_flags: 0x00000000 # NONE
     uav_counter_id: 4294967295
     uav_counter_binding:
     type_description: *td22
@@ -2362,6 +2381,7 @@ all_descriptor_bindings:
     block: *bv25 # 
     array: { dims_count: 0, dims: [] }
     accessed: 0
+    access_flags: 0x00000000 # NONE
     uav_counter_id: 4294967295
     uav_counter_binding:
     type_description: *td23
@@ -2380,6 +2400,7 @@ all_descriptor_bindings:
     block: *bv26 # 
     array: { dims_count: 0, dims: [] }
     accessed: 0
+    access_flags: 0x00000000 # NONE
     uav_counter_id: 4294967295
     uav_counter_binding:
     type_description: *td24
@@ -2398,6 +2419,7 @@ all_descriptor_bindings:
     block: *bv27 # 
     array: { dims_count: 0, dims: [] }
     accessed: 0
+    access_flags: 0x00000000 # NONE
     uav_counter_id: 4294967295
     uav_counter_binding:
     type_description: *td25
@@ -2416,6 +2438,7 @@ all_descriptor_bindings:
     block: *bv28 # 
     array: { dims_count: 0, dims: [] }
     accessed: 0
+    access_flags: 0x00000000 # NONE
     uav_counter_id: 4294967295
     uav_counter_binding:
     type_description: *td17
@@ -2434,6 +2457,7 @@ all_descriptor_bindings:
     block: *bv29 # 
     array: { dims_count: 0, dims: [] }
     accessed: 0
+    access_flags: 0x00000000 # NONE
     uav_counter_id: 4294967295
     uav_counter_binding:
     type_description: *td17
@@ -2452,6 +2476,7 @@ all_descriptor_bindings:
     block: *bv30 # 
     array: { dims_count: 0, dims: [] }
     accessed: 0
+    access_flags: 0x00000000 # NONE
     uav_counter_id: 4294967295
     uav_counter_binding:
     type_description: *td10
@@ -2470,6 +2495,7 @@ all_descriptor_bindings:
     block: *bv31 # 
     array: { dims_count: 0, dims: [] }
     accessed: 0
+    access_flags: 0x00000000 # NONE
     uav_counter_id: 4294967295
     uav_counter_binding:
     type_description: *td11
@@ -2488,6 +2514,7 @@ all_descriptor_bindings:
     block: *bv32 # 
     array: { dims_count: 1, dims: [5,] }
     accessed: 0
+    access_flags: 0x00000000 # NONE
     uav_counter_id: 4294967295
     uav_counter_binding:
     type_description: *td26
@@ -2506,6 +2533,7 @@ all_descriptor_bindings:
     block: *bv33 # 
     array: { dims_count: 1, dims: [5,] }
     accessed: 0
+    access_flags: 0x00000000 # NONE
     uav_counter_id: 4294967295
     uav_counter_binding:
     type_description: *td27
@@ -2524,6 +2552,7 @@ all_descriptor_bindings:
     block: *bv34 # 
     array: { dims_count: 1, dims: [5,] }
     accessed: 0
+    access_flags: 0x00000000 # NONE
     uav_counter_id: 4294967295
     uav_counter_binding:
     type_description: *td28
@@ -2542,6 +2571,7 @@ all_descriptor_bindings:
     block: *bv35 # 
     array: { dims_count: 1, dims: [5,] }
     accessed: 0
+    access_flags: 0x00000000 # NONE
     uav_counter_id: 4294967295
     uav_counter_binding:
     type_description: *td29
@@ -2560,6 +2590,7 @@ all_descriptor_bindings:
     block: *bv36 # 
     array: { dims_count: 1, dims: [5,] }
     accessed: 0
+    access_flags: 0x00000000 # NONE
     uav_counter_id: 4294967295
     uav_counter_binding:
     type_description: *td30
@@ -2578,6 +2609,7 @@ all_descriptor_bindings:
     block: *bv37 # 
     array: { dims_count: 1, dims: [5,] }
     accessed: 0
+    access_flags: 0x00000000 # NONE
     uav_counter_id: 4294967295
     uav_counter_binding:
     type_description: *td31
@@ -2596,6 +2628,7 @@ all_descriptor_bindings:
     block: *bv38 # 
     array: { dims_count: 1, dims: [5,] }
     accessed: 0
+    access_flags: 0x00000000 # NONE
     uav_counter_id: 4294967295
     uav_counter_binding:
     type_description: *td32
@@ -2614,6 +2647,7 @@ all_descriptor_bindings:
     block: *bv39 # 
     array: { dims_count: 1, dims: [5,] }
     accessed: 0
+    access_flags: 0x00000000 # NONE
     uav_counter_id: 4294967295
     uav_counter_binding:
     type_description: *td33
@@ -2632,6 +2666,7 @@ all_descriptor_bindings:
     block: *bv40 # 
     array: { dims_count: 1, dims: [5,] }
     accessed: 0
+    access_flags: 0x00000000 # NONE
     uav_counter_id: 4294967295
     uav_counter_binding:
     type_description: *td34
@@ -2650,6 +2685,7 @@ all_descriptor_bindings:
     block: *bv41 # 
     array: { dims_count: 1, dims: [5,] }
     accessed: 0
+    access_flags: 0x00000000 # NONE
     uav_counter_id: 4294967295
     uav_counter_binding:
     type_description: *td35
@@ -2668,6 +2704,7 @@ all_descriptor_bindings:
     block: *bv42 # 
     array: { dims_count: 1, dims: [5,] }
     accessed: 0
+    access_flags: 0x00000000 # NONE
     uav_counter_id: 4294967295
     uav_counter_binding:
     type_description: *td36
@@ -2686,6 +2723,7 @@ all_descriptor_bindings:
     block: *bv43 # 
     array: { dims_count: 1, dims: [5,] }
     accessed: 0
+    access_flags: 0x00000000 # NONE
     uav_counter_id: 4294967295
     uav_counter_binding:
     type_description: *td37
@@ -2704,6 +2742,7 @@ all_descriptor_bindings:
     block: *bv44 # 
     array: { dims_count: 1, dims: [5,] }
     accessed: 0
+    access_flags: 0x00000000 # NONE
     uav_counter_id: 4294967295
     uav_counter_binding:
     type_description: *td38
@@ -2722,6 +2761,7 @@ all_descriptor_bindings:
     block: *bv45 # 
     array: { dims_count: 1, dims: [5,] }
     accessed: 0
+    access_flags: 0x00000000 # NONE
     uav_counter_id: 4294967295
     uav_counter_binding:
     type_description: *td39
@@ -2740,6 +2780,7 @@ all_descriptor_bindings:
     block: *bv46 # 
     array: { dims_count: 1, dims: [5,] }
     accessed: 0
+    access_flags: 0x00000000 # NONE
     uav_counter_id: 4294967295
     uav_counter_binding:
     type_description: *td40
@@ -2758,6 +2799,7 @@ all_descriptor_bindings:
     block: *bv47 # 
     array: { dims_count: 1, dims: [5,] }
     accessed: 0
+    access_flags: 0x00000000 # NONE
     uav_counter_id: 4294967295
     uav_counter_binding:
     type_description: *td41
@@ -2776,6 +2818,7 @@ all_descriptor_bindings:
     block: *bv49 # "MyCBuffer"
     array: { dims_count: 0, dims: [] }
     accessed: 0
+    access_flags: 0x00000000 # NONE
     uav_counter_id: 4294967295
     uav_counter_binding:
     type_description: *td43
@@ -2794,6 +2837,7 @@ all_descriptor_bindings:
     block: *bv51 # "MyTBuffer"
     array: { dims_count: 0, dims: [] }
     accessed: 0
+    access_flags: 0x00000000 # NONE
     uav_counter_id: 4294967295
     uav_counter_binding:
     type_description: *td45
@@ -2812,6 +2856,7 @@ all_descriptor_bindings:
     block: *bv53 # "bab"
     array: { dims_count: 0, dims: [] }
     accessed: 0
+    access_flags: 0x00000000 # NONE
     uav_counter_id: 4294967295
     uav_counter_binding:
     type_description: *td47
@@ -2830,6 +2875,7 @@ all_descriptor_bindings:
     block: *bv55 # "rwbab"
     array: { dims_count: 0, dims: [] }
     accessed: 0
+    access_flags: 0x00000000 # NONE
     uav_counter_id: 4294967295
     uav_counter_binding:
     type_description: *td49
@@ -2848,6 +2894,7 @@ all_descriptor_bindings:
     block: *bv56 # 
     array: { dims_count: 0, dims: [] }
     accessed: 0
+    access_flags: 0x00000000 # NONE
     uav_counter_id: 4294967295
     uav_counter_binding:
     type_description: *td50
@@ -2866,6 +2913,7 @@ all_descriptor_bindings:
     block: *bv59 # "cb"
     array: { dims_count: 0, dims: [] }
     accessed: 0
+    access_flags: 0x00000000 # NONE
     uav_counter_id: 4294967295
     uav_counter_binding:
     type_description: *td53
@@ -2884,6 +2932,7 @@ all_descriptor_bindings:
     block: *bv62 # "tb"
     array: { dims_count: 0, dims: [] }
     accessed: 0
+    access_flags: 0x00000000 # NONE
     uav_counter_id: 4294967295
     uav_counter_binding:
     type_description: *td56

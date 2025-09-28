@@ -428,6 +428,7 @@ all_descriptor_bindings:
     block: *bv2 # "U_Sone"
     array: { dims_count: 0, dims: [] }
     accessed: 1
+    access_flags: 0x00000002 # WRITE 
     uav_counter_id: 4294967295
     uav_counter_binding:
     type_description: *td2
@@ -445,6 +446,7 @@ all_descriptor_bindings:
     block: *bv5 # "U_Uone"
     array: { dims_count: 0, dims: [] }
     accessed: 1
+    access_flags: 0x00000002 # WRITE 
     uav_counter_id: 4294967295
     uav_counter_binding:
     type_description: *td5
@@ -462,6 +464,7 @@ all_descriptor_bindings:
     block: *bv8 # "S_Sone"
     array: { dims_count: 0, dims: [] }
     accessed: 1
+    access_flags: 0x00000002 # WRITE 
     uav_counter_id: 4294967295
     uav_counter_binding:
     type_description: *td8
@@ -479,6 +482,7 @@ all_descriptor_bindings:
     block: *bv11 # "S_Uone"
     array: { dims_count: 0, dims: [] }
     accessed: 1
+    access_flags: 0x00000002 # WRITE 
     uav_counter_id: 4294967295
     uav_counter_binding:
     type_description: *td11

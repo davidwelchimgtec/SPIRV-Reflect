@@ -163,6 +163,7 @@ typedef struct SpvReflectPrvAccessedVariable {
   uint32_t               variable_ptr;
   uint32_t               function_id;
   uint32_t               function_parameter_index;
+  SpvReflectAccessFlags  access_flags;
 } SpvReflectPrvAccessedVariable;
 
 typedef struct SpvReflectPrvFunction {
@@ -1211,12 +1212,19 @@ static SpvReflectResult ParseFunction(SpvReflectPrvParser* p_parser, SpvReflectP
         // Need to track Result ID as not sure there has been any memory access through here yet
         CHECKED_READU32(p_parser, result_index, access_ptr->result_id);
         CHECKED_READU32(p_parser, ptr_index, access_ptr->variable_ptr);
+		if (p_node->op == SpvOpLoad) {
+			access_ptr->access_flags = SPV_REFLECT_ACCESS_READ;
+		} else if (p_node->op == SpvOpImageTexelPointer) {
+			access_ptr->access_flags = SPV_REFLECT_ACCESS_ATOMIC |
+				SPV_REFLECT_ACCESS_READ | SPV_REFLECT_ACCESS_WRITE;
+		}
         (++p_func->accessed_variable_count);
       } break;
       case SpvOpStore: {
         const uint32_t result_index = p_node->word_offset + 2;
         CHECKED_READU32(p_parser, result_index, p_func->accessed_variables[p_func->accessed_variable_count].variable_ptr);
         p_func->accessed_variables[p_func->accessed_variable_count].p_node = p_node;
+        p_func->accessed_variables[p_func->accessed_variable_count].access_flags = SPV_REFLECT_ACCESS_WRITE;
         (++p_func->accessed_variable_count);
       } break;
       case SpvOpCopyMemory:
@@ -1231,6 +1239,66 @@ static SpvReflectResult ParseFunction(SpvReflectPrvParser* p_parser, SpvReflectP
       } break;
       default:
         break;
+    }
+  }
+
+  // Apply the SpvReflectAccessFlags to all things touching an OpVariable
+  for (size_t i = first_label_index; i < p_parser->node_count; ++i) {
+    SpvReflectPrvNode* p_node = &(p_parser->nodes[i]);
+    if (p_node->op == SpvOpFunctionEnd) {
+      break;
+    }
+    // These are memory accesses instruction
+    uint32_t memory_access_ptr = 0;
+    SpvReflectAccessFlags memory_access_type = SPV_REFLECT_ACCESS_NONE;
+    switch (p_node->op) {
+      case SpvOpLoad: {
+        CHECKED_READU32(p_parser, p_node->word_offset + 3, memory_access_ptr);
+        memory_access_type = SPV_REFLECT_ACCESS_READ;
+      } break;
+      case SpvOpImageWrite:
+      case SpvOpStore: {
+        CHECKED_READU32(p_parser, p_node->word_offset + 1, memory_access_ptr);
+        memory_access_type = SPV_REFLECT_ACCESS_WRITE;
+      } break;
+      case SpvOpImageTexelPointer:
+      case SpvOpAtomicLoad:
+      case SpvOpAtomicExchange:
+      case SpvOpAtomicCompareExchange:
+      case SpvOpAtomicIIncrement:
+      case SpvOpAtomicIDecrement:
+      case SpvOpAtomicIAdd:
+      case SpvOpAtomicISub:
+      case SpvOpAtomicSMin:
+      case SpvOpAtomicUMin:
+      case SpvOpAtomicSMax:
+      case SpvOpAtomicUMax:
+      case SpvOpAtomicAnd:
+      case SpvOpAtomicOr:
+      case SpvOpAtomicXor:
+      case SpvOpAtomicFMinEXT:
+      case SpvOpAtomicFMaxEXT:
+      case SpvOpAtomicFAddEXT: {
+        CHECKED_READU32(p_parser, p_node->word_offset + 3, memory_access_ptr);
+        memory_access_type = SPV_REFLECT_ACCESS_ATOMIC |
+                             SPV_REFLECT_ACCESS_READ | SPV_REFLECT_ACCESS_WRITE;
+      } break;
+      case SpvOpAtomicStore: {
+        CHECKED_READU32(p_parser, p_node->word_offset + 1, memory_access_ptr);
+        memory_access_type = SPV_REFLECT_ACCESS_ATOMIC |
+                             SPV_REFLECT_ACCESS_READ | SPV_REFLECT_ACCESS_WRITE;
+      } break;
+      default:
+        break;
+    }
+
+    if (memory_access_ptr == 0) {
+      continue;
+    }
+    for (uint32_t k = 0; k < p_func->accessed_variable_count; k++) {
+      if (p_func->accessed_variables[k].result_id == memory_access_ptr) {
+        p_func->accessed_variables[k].access_flags |= memory_access_type;
+      }
     }
   }
 
@@ -3550,7 +3618,6 @@ static SpvReflectResult ParseStaticallyUsedResources(SpvReflectPrvParser* p_pars
     }
     used_acessed_count += p_parser->functions[j].accessed_variable_count;
   }
-
   // If there are no used accessed, this is something like an empty function/early return
   // Basically there is going to be nothing to reflect, but everything after this expects |p_used_accesses| to be allocated with
   // real memory, see https://github.com/KhronosGroup/SPIRV-Reflect/issues/319
@@ -3660,9 +3727,16 @@ static SpvReflectResult ParseStaticallyUsedResources(SpvReflectPrvParser* p_pars
               sizeof(*(p_binding->byte_address_buffer_offsets)), SortCompareUint32);
         p_binding->byte_address_buffer_offset_count =
             (uint32_t)DedupSortedUint32(p_binding->byte_address_buffer_offsets, p_binding->byte_address_buffer_offset_count);
+	  }
+	}
+
+    for (uint32_t j = 0; j < used_acessed_count; j++) {
+      if (p_used_accesses[j].variable_ptr == p_binding->spirv_id) {
+        p_binding->accessed = 1;
+        p_binding->access_flags |= p_used_accesses[j].access_flags;
       }
     }
-  }
+  }	  
 
   SafeFree(p_used_accesses);
 
