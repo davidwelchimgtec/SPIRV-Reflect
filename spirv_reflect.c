@@ -1132,6 +1132,8 @@ static SpvReflectResult ParseFunction(SpvReflectPrvParser* p_parser, SpvReflectP
       case SpvOpInBoundsPtrAccessChain:
       case SpvOpStore:
       case SpvOpImageTexelPointer: {
+	  case SpvOpCooperativeMatrixLoadKHR:
+	  case SpvOpCooperativeMatrixStoreKHR:
         ++(p_func->accessed_variable_count);
       } break;
       case SpvOpCopyMemory:
@@ -1204,6 +1206,7 @@ static SpvReflectResult ParseFunction(SpvReflectPrvParser* p_parser, SpvReflectP
       case SpvOpGenericPtrMemSemantics:
       case SpvOpInBoundsPtrAccessChain:
       case SpvOpImageTexelPointer: {
+	  case SpvOpCooperativeMatrixLoadKHR:
         const uint32_t result_index = p_node->word_offset + 2;
         const uint32_t ptr_index = p_node->word_offset + 3;
         SpvReflectPrvAccessedVariable* access_ptr = &p_func->accessed_variables[p_func->accessed_variable_count];
@@ -1212,7 +1215,7 @@ static SpvReflectResult ParseFunction(SpvReflectPrvParser* p_parser, SpvReflectP
         // Need to track Result ID as not sure there has been any memory access through here yet
         CHECKED_READU32(p_parser, result_index, access_ptr->result_id);
         CHECKED_READU32(p_parser, ptr_index, access_ptr->variable_ptr);
-		if (p_node->op == SpvOpLoad) {
+		if (p_node->op == SpvOpLoad || p_node->op == SpvOpCooperativeMatrixLoadKHR) {
 			access_ptr->access_flags = SPV_REFLECT_ACCESS_READ;
 		} else if (p_node->op == SpvOpImageTexelPointer) {
 			access_ptr->access_flags = SPV_REFLECT_ACCESS_ATOMIC |
@@ -1220,7 +1223,8 @@ static SpvReflectResult ParseFunction(SpvReflectPrvParser* p_parser, SpvReflectP
 		}
         (++p_func->accessed_variable_count);
       } break;
-      case SpvOpStore: {
+      case SpvOpStore: {		  
+	  case SpvOpCooperativeMatrixStoreKHR:
         const uint32_t result_index = p_node->word_offset + 2;
         CHECKED_READU32(p_parser, result_index, p_func->accessed_variables[p_func->accessed_variable_count].variable_ptr);
         p_func->accessed_variables[p_func->accessed_variable_count].p_node = p_node;
@@ -1253,11 +1257,13 @@ static SpvReflectResult ParseFunction(SpvReflectPrvParser* p_parser, SpvReflectP
     SpvReflectAccessFlags memory_access_type = SPV_REFLECT_ACCESS_NONE;
     switch (p_node->op) {
       case SpvOpLoad: {
+	  case SpvOpCooperativeMatrixLoadKHR:
         CHECKED_READU32(p_parser, p_node->word_offset + 3, memory_access_ptr);
         memory_access_type = SPV_REFLECT_ACCESS_READ;
       } break;
       case SpvOpImageWrite:
       case SpvOpStore: {
+	  case SpvOpCooperativeMatrixStoreKHR:
         CHECKED_READU32(p_parser, p_node->word_offset + 1, memory_access_ptr);
         memory_access_type = SPV_REFLECT_ACCESS_WRITE;
       } break;
