@@ -349,6 +349,8 @@ std::string ToStringDescriptorType(SpvReflectDescriptorType value) {
       return "VK_DESCRIPTOR_TYPE_INPUT_ATTACHMENT";
     case SPV_REFLECT_DESCRIPTOR_TYPE_ACCELERATION_STRUCTURE_KHR:
       return "VK_DESCRIPTOR_TYPE_ACCELERATION_STRUCTURE_KHR";
+    case SPV_REFLECT_DESCRIPTOR_TYPE_TENSOR_ARM:
+      return "VK_DESCRIPTOR_TYPE_TENSOR_ARM";
   }
   // unhandled SpvReflectDescriptorType enum value
   return "VK_DESCRIPTOR_TYPE_???";
@@ -746,6 +748,7 @@ std::string ToStringTypeFlags(SpvReflectTypeFlags type_flags) {
   PRINT_AND_CLEAR_TYPE_FLAG(sstream, type_flags, EXTERNAL_SAMPLED_IMAGE);
   PRINT_AND_CLEAR_TYPE_FLAG(sstream, type_flags, EXTERNAL_SAMPLER);
   PRINT_AND_CLEAR_TYPE_FLAG(sstream, type_flags, EXTERNAL_IMAGE);
+  PRINT_AND_CLEAR_TYPE_FLAG(sstream, type_flags, EXTERNAL_TENSOR_ARM);
   PRINT_AND_CLEAR_TYPE_FLAG(sstream, type_flags, MATRIX);
   PRINT_AND_CLEAR_TYPE_FLAG(sstream, type_flags, VECTOR);
   PRINT_AND_CLEAR_TYPE_FLAG(sstream, type_flags, FLOAT);
@@ -804,6 +807,8 @@ std::string ToStringDecorationFlags(SpvReflectDecorationFlags decoration_flags) 
   PRINT_AND_CLEAR_DECORATION_FLAG(sstream, decoration_flags, PATCH);
   PRINT_AND_CLEAR_DECORATION_FLAG(sstream, decoration_flags, PER_VERTEX);
   PRINT_AND_CLEAR_DECORATION_FLAG(sstream, decoration_flags, PER_TASK);
+  PRINT_AND_CLEAR_DECORATION_FLAG(sstream, decoration_flags, WEIGHT_TEXTURE);
+  PRINT_AND_CLEAR_DECORATION_FLAG(sstream, decoration_flags, BLOCK_MATCH_TEXTURE);
 #undef PRINT_AND_CLEAR_DECORATION_FLAG
   if (decoration_flags != 0) {
     // Unhandled SpvReflectDecorationFlags bit
@@ -1472,6 +1477,32 @@ void StreamWriteDescriptorBinding(std::ostream& os, const SpvReflectDescriptorBi
     os << "\n";
   }
 
+  // tensor
+  const SpvReflectTypeDescription* p_td = obj.type_description;
+  if (p_td != nullptr && (p_td->type_flags & SPV_REFLECT_TYPE_FLAG_EXTERNAL_TENSOR_ARM)) {
+    os << t << "tensor   : ";
+    if (p_td->type_flags & SPV_REFLECT_TYPE_FLAG_BOOL) {
+      os << "bool";
+    } else {
+      os << ((p_td->type_flags & SPV_REFLECT_TYPE_FLAG_FLOAT) ? "float" : (p_td->traits.numeric.scalar.signedness ? "int" : "uint"))
+         << p_td->traits.numeric.scalar.width;
+    }
+    const uint32_t rank = p_td->traits.tensor.rank;
+    if (rank == (uint32_t)~0) {
+      os << ", rank ?";
+    } else if (rank > 0) {
+      os << ", rank " << rank;
+      if (p_td->traits.tensor.dims[0] != 0) {
+        os << ", shape ";
+        for (uint32_t i = 0; i < rank && i < SPV_REFLECT_MAX_ARRAY_DIMS; ++i) {
+          const uint32_t dim = p_td->traits.tensor.dims[i];
+          os << "[" << (dim == (uint32_t)~0 ? std::string("?") : std::to_string(dim)) << "]";
+        }
+      }
+    }
+    os << "\n";
+  }
+
   // counter
   if (obj.uav_counter_binding != nullptr) {
     os << t << "counter  : ";
@@ -1546,11 +1577,11 @@ void StreamWriteEntryPoint(std::ostream& os, const SpvReflectEntryPoint& obj, co
   if (obj.shader_stage == SPV_REFLECT_SHADER_STAGE_COMPUTE_BIT) {
     os << "\n";
     os << "local size      : "
-       << "(" << (obj.local_size.x == SPV_REFLECT_EXECUTION_MODE_SPEC_CONSTANT ? "Spec Constant" : std::to_string(obj.local_size.x))
+       << "(" << (obj.local_size.x == (uint32_t)SPV_REFLECT_EXECUTION_MODE_SPEC_CONSTANT ? "Spec Constant" : std::to_string(obj.local_size.x))
        << ", "
-       << (obj.local_size.y == SPV_REFLECT_EXECUTION_MODE_SPEC_CONSTANT ? "Spec Constant" : std::to_string(obj.local_size.y))
+       << (obj.local_size.y == (uint32_t)SPV_REFLECT_EXECUTION_MODE_SPEC_CONSTANT ? "Spec Constant" : std::to_string(obj.local_size.y))
        << ", "
-       << (obj.local_size.z == SPV_REFLECT_EXECUTION_MODE_SPEC_CONSTANT ? "Spec Constant" : std::to_string(obj.local_size.z))
+       << (obj.local_size.z == (uint32_t)SPV_REFLECT_EXECUTION_MODE_SPEC_CONSTANT ? "Spec Constant" : std::to_string(obj.local_size.z))
        << ")";
   }
 }
@@ -1569,6 +1600,14 @@ void StreamWriteShaderModule(std::ostream& os, const SpvReflectShaderModule& obj
     if (i < (obj.entry_point_count - 1)) {
       os << "\n";
     }
+  }
+
+  for (uint32_t i = 0; i < obj.graph_entry_point_count; ++i) {
+    if (obj.entry_point_count > 0 || i > 0) {
+      os << "\n";
+    }
+    const SpvReflectGraphEntryPoint& g = obj.graph_entry_points[i];
+    os << "graph entry point : " << g.name << " (inputs=" << g.input_count << ", outputs=" << g.output_count << ")";
   }
 }
 
@@ -1686,6 +1725,102 @@ void WriteReflection(const spv_reflect::ShaderModule& obj, bool flatten_cbuffers
       }
     }
   }
+
+  // SPV_ARM_graph entry points: the descriptor bindings of their input/output tensors.
+  {
+    const SpvReflectShaderModule& sm = obj.GetShaderModule();
+    if (sm.graph_entry_point_count > 0) {
+      os << "\n";
+      os << "\n";
+      os << "\n";
+      os << t << "Graph entry points: " << sm.graph_entry_point_count << "\n\n";
+    }
+    auto print_tensors = [&](uint32_t count, SpvReflectDescriptorBinding* const* tensors) {
+      for (uint32_t i = 0; i < count; ++i) {
+        os << (i > 0 ? ", " : "") << tensors[i]->set << "." << tensors[i]->binding;
+        os << " (" << ((tensors[i]->name != nullptr && tensors[i]->name[0] != '\0') ? tensors[i]->name : "<unnamed>") << ")";
+      }
+      os << "\n";
+    };
+    for (uint32_t i = 0; i < sm.graph_entry_point_count; ++i) {
+      const SpvReflectGraphEntryPoint& g = sm.graph_entry_points[i];
+      os << tt << i << ":\n";
+      os << ttt << "name    : " << g.name << "\n";
+      os << ttt << "inputs  : ";
+      print_tensors(g.input_count, g.inputs);
+      os << ttt << "outputs : ";
+      print_tensors(g.output_count, g.outputs);
+      if (i < sm.graph_entry_point_count - 1) {
+        os << "\n";
+      }
+    }
+  }
+
+  // SPV_EXT_descriptor_heap accesses (per entry point).
+  {
+    const SpvReflectShaderModule& sm = obj.GetShaderModule();
+    uint32_t total_resource_accesses = 0;
+    uint32_t total_sampler_accesses = 0;
+    for (uint32_t ep = 0; ep < sm.entry_point_count; ++ep) {
+      total_resource_accesses += sm.entry_points[ep].resource_heap_access_count;
+      total_sampler_accesses += sm.entry_points[ep].sampler_heap_access_count;
+    }
+    auto print_stride = [&](uint32_t stride) {
+      os << stride;
+      if (stride == UINT32_MAX) {
+        os << " (unspecified)";
+      }
+    };
+    if (total_resource_accesses > 0) {
+      os << "\n";
+      os << "\n";
+      os << "\n";
+      os << t << "Resource heap accesses: " << total_resource_accesses << "\n\n";
+      uint32_t flat_idx = 0;
+      for (uint32_t ep = 0; ep < sm.entry_point_count; ++ep) {
+        const auto& e = sm.entry_points[ep];
+        for (uint32_t i = 0; i < e.resource_heap_access_count; ++i) {
+          const auto& a = e.resource_heap_accesses[i];
+          os << tt << flat_idx << ":\n";
+          os << ttt << "entry                 : " << (e.name ? e.name : "") << "\n";
+          os << ttt << "heap_name             : " << (a.heap_name ? a.heap_name : "") << "\n";
+          os << ttt << "descriptor_type       : " << ToStringDescriptorType(a.descriptor_type) << "\n";
+          os << ttt << "stride                : ";
+          print_stride(a.stride);
+          os << "\n";
+          os << ttt << "runtime_array_type_id : " << a.runtime_array_type_id << "\n";
+          if (flat_idx < total_resource_accesses - 1) {
+            os << "\n";
+          }
+          ++flat_idx;
+        }
+      }
+    }
+    if (total_sampler_accesses > 0) {
+      os << "\n";
+      os << "\n";
+      os << "\n";
+      os << t << "Sampler heap accesses: " << total_sampler_accesses << "\n\n";
+      uint32_t flat_idx = 0;
+      for (uint32_t ep = 0; ep < sm.entry_point_count; ++ep) {
+        const auto& e = sm.entry_points[ep];
+        for (uint32_t i = 0; i < e.sampler_heap_access_count; ++i) {
+          const auto& a = e.sampler_heap_accesses[i];
+          os << tt << flat_idx << ":\n";
+          os << ttt << "entry                 : " << (e.name ? e.name : "") << "\n";
+          os << ttt << "heap_name             : " << (a.heap_name ? a.heap_name : "") << "\n";
+          os << ttt << "stride                : ";
+          print_stride(a.stride);
+          os << "\n";
+          os << ttt << "runtime_array_type_id : " << a.runtime_array_type_id << "\n";
+          if (flat_idx < total_sampler_accesses - 1) {
+            os << "\n";
+          }
+          ++flat_idx;
+        }
+      }
+    }
+  }
 }
 
 //////////////////////////////////
@@ -1795,6 +1930,22 @@ void SpvReflectToYaml::WriteTypeDescription(std::ostream& os, const SpvReflectTy
   os << "stride: " << td.traits.array.stride;
   // } SpvReflectArrayTraits;
   os << " }" << std::endl;
+
+  //     SpvReflectTensorTraits          tensor;
+  if (td.type_flags & SPV_REFLECT_TYPE_FLAG_EXTERNAL_TENSOR_ARM) {
+    os << t2 << "tensor: { ";
+    // typedef struct SpvReflectTensorTraits {
+    //   uint32_t                          rank;
+    os << "rank: " << td.traits.tensor.rank << ", ";
+    //   uint32_t                          dims[SPV_REFLECT_MAX_ARRAY_DIMS];
+    os << "dims: [";
+    for (uint32_t i_dim = 0; i_dim < td.traits.tensor.rank && i_dim < SPV_REFLECT_MAX_ARRAY_DIMS; ++i_dim) {
+      os << td.traits.tensor.dims[i_dim] << ",";
+    }
+    os << "]";
+    // } SpvReflectTensorTraits;
+    os << " }" << std::endl;
+  }
   //   } traits;
 
   //   uint32_t                          member_count;
@@ -2240,6 +2391,23 @@ void SpvReflectToYaml::Write(std::ostream& os) {
     for (uint32_t i = 0; i < sm_.output_variable_count; ++i) {
       WriteInterfaceVariableTypes(os, *sm_.output_variables[i], indent_level + 1);
     }
+    // SPV_EXT_descriptor_heap: register the descriptor element type for every
+    // distinct heap access so it gets an anchor in all_type_descriptions.
+    for (uint32_t ep = 0; ep < sm_.entry_point_count; ++ep) {
+      const SpvReflectEntryPoint& e = sm_.entry_points[ep];
+      for (uint32_t i = 0; i < e.resource_heap_access_count; ++i) {
+        const auto* td = e.resource_heap_accesses[i].type_description;
+        if (td && type_description_to_index_.find(td) == type_description_to_index_.end()) {
+          WriteTypeDescription(os, *td, indent_level + 1);
+        }
+      }
+      for (uint32_t i = 0; i < e.sampler_heap_access_count; ++i) {
+        const auto* td = e.sampler_heap_accesses[i].type_description;
+        if (td && type_description_to_index_.find(td) == type_description_to_index_.end()) {
+          WriteTypeDescription(os, *td, indent_level + 1);
+        }
+      }
+    }
   }
 
   block_variable_to_index_.clear();
@@ -2349,6 +2517,70 @@ void SpvReflectToYaml::Write(std::ostream& os) {
     os << t3 << "- name: " << SafeString(sm_.spec_constants[i].name) << std::endl;
     os << t3 << "  spirv_id: " << sm_.spec_constants[i].spirv_id << std::endl;
     os << t3 << "  constant_id: " << sm_.spec_constants[i].constant_id << std::endl;
+  }
+
+  // SPV_EXT_descriptor_heap: per-entry-point distinct heap access patterns.
+  os << "entry_point_heap_accesses:" << std::endl;
+  for (uint32_t ep = 0; ep < sm_.entry_point_count; ++ep) {
+    const SpvReflectEntryPoint& e = sm_.entry_points[ep];
+    os << t1 << "- entry: " << SafeString(e.name) << std::endl;
+    os << t1 << "  resource_heap_access_count: " << e.resource_heap_access_count << std::endl;
+    os << t1 << "  resource_heap_accesses:" << std::endl;
+    for (uint32_t i = 0; i < e.resource_heap_access_count; ++i) {
+      const SpvReflectEntryPointResourceHeapAccess& a = e.resource_heap_accesses[i];
+      os << t3 << "- heap_name: " << SafeString(a.heap_name) << std::endl;
+      os << t3 << "  runtime_array_type_id: " << a.runtime_array_type_id << std::endl;
+      os << t3 << "  stride: " << a.stride;
+      if (a.stride == UINT32_MAX) os << " # UNSPECIFIED";
+      os << std::endl;
+      os << t3 << "  descriptor_type: " << a.descriptor_type << " # " << ToStringDescriptorType(a.descriptor_type) << std::endl;
+      if (a.type_description != nullptr) {
+        auto itor = type_description_to_index_.find(a.type_description);
+        if (itor != type_description_to_index_.end()) {
+          os << t3 << "  type_description: *td" << itor->second << std::endl;
+        }
+      }
+    }
+    os << t1 << "  sampler_heap_access_count: " << e.sampler_heap_access_count << std::endl;
+    os << t1 << "  sampler_heap_accesses:" << std::endl;
+    for (uint32_t i = 0; i < e.sampler_heap_access_count; ++i) {
+      const SpvReflectEntryPointSamplerHeapAccess& a = e.sampler_heap_accesses[i];
+      os << t3 << "- heap_name: " << SafeString(a.heap_name) << std::endl;
+      os << t3 << "  runtime_array_type_id: " << a.runtime_array_type_id << std::endl;
+      os << t3 << "  stride: " << a.stride;
+      if (a.stride == UINT32_MAX) os << " # UNSPECIFIED";
+      os << std::endl;
+      if (a.type_description != nullptr) {
+        auto itor = type_description_to_index_.find(a.type_description);
+        if (itor != type_description_to_index_.end()) {
+          os << t3 << "  type_description: *td" << itor->second << std::endl;
+        }
+      }
+    }
+  }
+
+  // SPV_ARM_graph: graph entry points and their input/output tensors.
+  if (sm_.graph_entry_point_count > 0) {
+    os << "graph_entry_points:" << std::endl;
+  }
+  for (uint32_t ep = 0; ep < sm_.graph_entry_point_count; ++ep) {
+    const SpvReflectGraphEntryPoint& g = sm_.graph_entry_points[ep];
+    os << t1 << "- name: " << SafeString(g.name) << std::endl;
+    os << t1 << "  id: " << g.id << std::endl;
+    os << t1 << "  input_count: " << g.input_count << std::endl;
+    os << t1 << "  inputs:" << std::endl;
+    for (uint32_t i = 0; i < g.input_count; ++i) {
+      auto itor = descriptor_binding_to_index_.find(g.inputs[i]);
+      assert(itor != descriptor_binding_to_index_.end());
+      os << t3 << "- *db" << itor->second << " # " << SafeString(g.inputs[i]->name) << std::endl;
+    }
+    os << t1 << "  output_count: " << g.output_count << std::endl;
+    os << t1 << "  outputs:" << std::endl;
+    for (uint32_t i = 0; i < g.output_count; ++i) {
+      auto itor = descriptor_binding_to_index_.find(g.outputs[i]);
+      assert(itor != descriptor_binding_to_index_.end());
+      os << t3 << "- *db" << itor->second << " # " << SafeString(g.outputs[i]->name) << std::endl;
+    }
   }
 
   if (verbosity_ >= 2) {
