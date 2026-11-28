@@ -513,7 +513,7 @@ static void ApplyArrayTraits(const SpvReflectTypeDescription* p_type, SpvReflect
 
 static bool IsSpecConstant(const SpvReflectPrvNode* p_node) {
   return (p_node->op == SpvOpSpecConstant || p_node->op == SpvOpSpecConstantOp || p_node->op == SpvOpSpecConstantTrue ||
-          p_node->op == SpvOpSpecConstantFalse);
+          p_node->op == SpvOpSpecConstantFalse || p_node->op == SpvOpSpecConstantDataKHR);
 }
 
 // Classify the SPIR-V type stored as a heap element (i.e. the element type of
@@ -1044,7 +1044,8 @@ static SpvReflectResult ParseNodes(SpvReflectPrvParser* p_parser) {
       case SpvOpConstantComposite:
       case SpvOpConstantSampler:
       case SpvOpConstantSizeOfEXT:
-      case SpvOpConstantNull: {
+      case SpvOpConstantNull:
+      case SpvOpConstantDataKHR: {
         CHECKED_READU32(p_parser, p_node->word_offset + 1, p_node->result_type_id);
         CHECKED_READU32(p_parser, p_node->word_offset + 2, p_node->result_id);
       } break;
@@ -1053,7 +1054,8 @@ static SpvReflectResult ParseNodes(SpvReflectPrvParser* p_parser) {
       case SpvOpSpecConstantFalse:
       case SpvOpSpecConstant:
       case SpvOpSpecConstantComposite:
-      case SpvOpSpecConstantOp: {
+      case SpvOpSpecConstantOp:
+      case SpvOpSpecConstantDataKHR: {
         CHECKED_READU32(p_parser, p_node->word_offset + 1, p_node->result_type_id);
         CHECKED_READU32(p_parser, p_node->word_offset + 2, p_node->result_id);
       } break;
@@ -4738,6 +4740,7 @@ static SpvReflectResult ParseSpecConstants(SpvReflectPrvParser* p_parser, SpvRef
               p_spec_constant->default_value = &false_value;
               break;
             case SpvOpSpecConstant:
+			case SpvOpSpecConstantDataKHR:
               p_spec_constant->default_value_size = (target_node->word_count - 3) * sizeof(uint32_t);
               p_spec_constant->default_value = p_parser->spirv_code + target_node->word_offset + 3;
               break;
