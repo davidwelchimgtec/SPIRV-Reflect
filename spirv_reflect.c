@@ -1065,12 +1065,6 @@ static SpvReflectResult ParseNodes(SpvReflectPrvParser* p_parser) {
         CHECKED_READU32(p_parser, p_node->word_offset + 3, p_node->storage_class);
       } break;
 
-	  case SpvOpUntypedVariableKHR: {
-        CHECKED_READU32(p_parser, p_node->word_offset + 1, p_node->type_id);
-        CHECKED_READU32(p_parser, p_node->word_offset + 2, p_node->result_id);
-        CHECKED_READU32(p_parser, p_node->word_offset + 3, p_node->storage_class);
-      } break;
-
       case SpvOpLoad: {
         // Only load enough so OpDecorate can reference the node, skip the remaining operands.
         CHECKED_READU32(p_parser, p_node->word_offset + 1, p_node->result_type_id);
@@ -1374,8 +1368,8 @@ static SpvReflectResult ParseFunction(SpvReflectPrvParser* p_parser, SpvReflectP
 		}
         (++p_func->accessed_variable_count);
       } break;
-      case SpvOpStore: {		  
-	  case SpvOpCooperativeMatrixStoreKHR:
+      case SpvOpStore:
+	  case SpvOpCooperativeMatrixStoreKHR: {
         const uint32_t result_index = p_node->word_offset + 2;
         CHECKED_READU32(p_parser, result_index, p_func->accessed_variables[p_func->accessed_variable_count].variable_ptr);
         p_func->accessed_variables[p_func->accessed_variable_count].p_node = p_node;
